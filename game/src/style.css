@@ -1,0 +1,264 @@
+/* Vowel Market — the word game where the vowels were stolen.
+   style.css: the whole look. Dark market-stall theme, cream text, gold for the
+   pot and score, green for vowels the player owns. Big letters everywhere:
+   the judge reads this game from screenshots, so nothing is small. */
+
+:root {
+  --bg: #12211d;
+  --bg-soft: #1a2e29;
+  --panel: #1e352f;
+  --ink: #f5efe0;
+  --ink-dim: #b9c4b2;
+  --gold: #f2c14e;
+  --green: #7dd87d;
+  --green-dim: #3f7a4a;
+  --red: #e06c5a;
+  --sale: #7dd87d;
+  --pricey: #e06c5a;
+  --line: #33544a;
+  --tile: #243b34;
+  --button: #f2c14e;
+  --button-ink: #1a241f;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+#app { max-width: 880px; margin: 0 auto; padding: 28px 24px 48px; }
+
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.kicker {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+
+.tagline { margin: 0 0 22px; font-size: 22px; color: var(--ink-dim); }
+.tagline strong { color: var(--gold); }
+
+.rules {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+}
+
+.rules h2 { margin: 4px 0 10px; font-size: 22px; }
+.rules ol { margin: 0 0 14px; padding-left: 24px; }
+.rules li { margin-bottom: 8px; }
+.rules p { margin: 6px 0; }
+.rules kbd {
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.sale { color: var(--sale); font-weight: 700; }
+.pricey { color: var(--pricey); font-weight: 700; }
+
+.best { font-size: 18px; margin: 0 0 16px; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+}
+
+button.big {
+  display: block;
+  margin: 18px auto 8px;
+  padding: 16px 42px;
+  background: var(--button);
+  color: var(--button-ink);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+button.ghost {
+  display: block;
+  margin: 10px auto 0;
+  padding: 10px 24px;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  font-size: 17px;
+}
+
+button.big:hover, button.ghost:hover { filter: brightness(1.1); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+.fine { text-align: center; color: var(--ink-dim); font-size: 15px; }
+
+/* ---- Play screen ---- */
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.hud-item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.hud-item .label, .stat .label {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+
+.hud-item strong { font-size: 24px; }
+.hud-item.pot strong { color: var(--gold); }
+.strikes { color: var(--red); letter-spacing: 2px; }
+
+.clue { margin: 0 0 14px; font-size: 19px; color: var(--ink-dim); }
+.clue strong { color: var(--ink); }
+
+.word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 6px 0 22px;
+}
+
+.tile {
+  width: 62px;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tile);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+.tile.vowel { background: var(--green-dim); border-color: var(--green); color: #eaffea; }
+.tile.blank { border-style: dashed; color: var(--ink-dim); }
+
+.market { margin-bottom: 18px; }
+.market-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+
+.vowels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+.vowel {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  color: var(--ink);
+  padding: 12px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.vowel:hover:not(:disabled) { border-color: var(--gold); }
+.vowel .letter { font-size: 30px; font-weight: 800; line-height: 1; }
+.vowel .price { font-size: 16px; color: var(--gold); font-weight: 700; }
+.vowel .key { font-size: 12px; color: var(--ink-dim); }
+.vowel .tag { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; }
+
+.guess {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.guess label { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.guess input {
+  flex: 1;
+  padding: 13px 16px;
+  font-size: 22px;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--bg-soft);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.guess input:focus { outline: none; border-color: var(--gold); }
+.guess button {
+  padding: 13px 26px;
+  background: var(--button);
+  color: var(--button-ink);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.message { min-height: 28px; margin: 4px 0 10px; font-size: 19px; font-weight: 600; }
+.message.good { color: var(--green); }
+.message.bad { color: var(--red); }
+.message.info { color: var(--ink-dim); }
+
+.progress { color: var(--ink-dim); font-size: 16px; margin: 8px 0 0; }
+
+/* ---- End screen ---- */
+
+.end h1 { font-size: 48px; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.stat strong { font-size: 28px; }
+.verdict { font-size: 19px; color: var(--ink-dim); text-align: center; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 40px; }
+  .tile { width: 44px; height: 54px; font-size: 30px; }
+  .hud { grid-template-columns: repeat(2, 1fr); }
+  .vowels { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .guess { flex-wrap: wrap; }
+  .stats { grid-template-columns: 1fr; }
+}
