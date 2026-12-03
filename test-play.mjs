@@ -99,10 +99,14 @@ try {
   const boughtDisabled = await page.evaluate(() => document.querySelectorAll('.vowel[disabled]').length);
   const msg = await page.textContent('.message');
   const potText = await page.textContent('.hud-item.pot strong');
+  const clueText = await page.textContent('.clue');
+  const playBottom = await page.evaluate(() => document.querySelector('.progress').getBoundingClientRect().bottom);
   check('play shows word tiles', tiles >= 4, `${tiles} tiles`);
   check('play shows bought vowels disabled', boughtDisabled === 2, `${boughtDisabled} disabled`);
   check('play shows a strike in feedback', /strike 1 of 3/.test(msg), msg);
   check('play pot reduced below 100', !potText.startsWith('100'), potText);
+  check('play clue uses singular vowel for 1 hidden', /1 vowel still hidden/.test(clueText), clueText);
+  check('play screen is vertically balanced', playBottom > 600, `content ends at ${Math.round(playBottom)}px of 800`);
   await page.screenshot({ path: path.join(ROOT, 'screenshots', '2-play.jpg'), type: 'jpeg', quality: 85 });
   report.shots['2-play.jpg'] = shotInfo(path.join(ROOT, 'screenshots', '2-play.jpg'));
 
@@ -111,8 +115,10 @@ try {
   await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 10000 });
   const endTitle = await page.textContent('h1');
   const endStats = await page.textContent('.stats');
+  const endBottom = await page.evaluate(() => document.querySelector('.end .ghost').getBoundingClientRect().bottom);
   check('end shows a rating title', endTitle.length > 3, endTitle);
   check('end shows 7 of 8 words solved', /7 \/ 8/.test(endStats), endStats.replace(/\s+/g, ' '));
+  check('end screen is vertically balanced', endBottom > 550, `content ends at ${Math.round(endBottom)}px of 800`);
   await page.screenshot({ path: path.join(ROOT, 'screenshots', '3-end.jpg'), type: 'jpeg', quality: 85 });
   report.shots['3-end.jpg'] = shotInfo(path.join(ROOT, 'screenshots', '3-end.jpg'));
 
@@ -134,8 +140,11 @@ try {
     await page.click(`[data-vowel="${vowel}"]`);
     const potAfter = await page.evaluate(() => document.querySelector('.hud-item.pot strong').textContent);
     check(`round ${round}: buying ${vowel} reduces the pot`, potBefore !== potAfter, `${potBefore} -> ${potAfter}`);
-    // One wrong guess first (a different bank word of the same length).
-    const wrong = WORD_BANK.map((w) => w[0]).find((w) => w.length === word.length && w !== word);
+    // One wrong guess first (a different bank word of the same length; some
+    // lengths have only one bank word, so fall back to a same-length non-word
+    // with the first letter changed, exactly as shots.js does).
+    const wrong = WORD_BANK.map((w) => w[0]).find((w) => w.length === word.length && w !== word)
+      || `Z${word.slice(1)}`;
     await page.fill('#guess-input', wrong);
     await page.click('.guess button[type="submit"]');
     const strikeMsg = await page.textContent('.message');
@@ -145,6 +154,11 @@ try {
     await page.click('.guess button[type="submit"]');
     const okMsg = await page.textContent('.message');
     check(`round ${round}: right guess banks the pot`, /^Correct!/.test(okMsg), okMsg);
+    // The round is over and the guess box is disabled: keyboard focus must
+    // land on the way forward, not fall to the page body. (Round 8's button
+    // is still data-action="next" — labelled "See my score".)
+    const focusAction = await page.evaluate(() => document.activeElement?.dataset?.action || '');
+    check(`round ${round}: focus moves to next after round ends`, focusAction === 'next', `focused: ${focusAction || document.activeElement?.tagName}`);
     solvedRounds++;
     await page.waitForSelector('[data-action="next"], [data-action="again"]', { timeout: 10000 });
     const nextBtn = await page.$('[data-action="next"]');

@@ -46,6 +46,8 @@ export function createRenderer(app, status) {
 
   function playScreen(game) {
     const round = game.round;
+    const hidden = hiddenCount(game);
+    const hiddenLabel = hidden === 1 ? 'vowel' : 'vowels';
     const marketButtons = VOWELS.map((vowel, i) => {
       const price = round.market.prices[vowel];
       const bought = round.bought.has(vowel);
@@ -68,7 +70,7 @@ export function createRenderer(app, status) {
           <div class="hud-item pot"><span class="label">POT</span><strong>${round.pot} / ${POT_START}</strong></div>
           <div class="hud-item"><span class="label">STRIKES</span><strong class="strikes">${strikesDots(round)}</strong></div>
         </header>
-        <p class="clue">Category: <strong>${round.category}</strong> &nbsp;·&nbsp; ${round.word.length} letters &nbsp;·&nbsp; ${hiddenCount(game)} vowels still hidden</p>
+        <p class="clue">Category: <strong>${round.category}</strong> &nbsp;·&nbsp; ${round.word.length} letters &nbsp;·&nbsp; ${hidden} ${hiddenLabel} still hidden</p>
         <div class="word" aria-label="Mystery word">${letters}</div>
         <div class="market">
           <p class="market-title">THE VOWEL MARKET — click a vowel to buy it</p>
@@ -115,7 +117,15 @@ export function createRenderer(app, status) {
     else app.innerHTML = endScreen(game);
     if (game.message) announce(game.message);
     const input = app.querySelector('#guess-input');
-    if (input && !input.disabled) input.focus();
+    if (input && !input.disabled) {
+      input.focus();
+    } else {
+      // The round is over and the guess box is disabled: keyboard focus used
+      // to fall to the page body, stranding the player. Move it to the way
+      // forward instead (the Next button; nothing to focus on other screens).
+      const next = app.querySelector('[data-action="next"]');
+      if (next) next.focus();
+    }
   }
 
   return { render };

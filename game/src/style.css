@@ -35,6 +35,16 @@ html, body {
 
 #app { max-width: 880px; margin: 0 auto; padding: 28px 24px 48px; }
 
+/* Every screen fills the viewport and centres its content vertically, so a
+   short screen (a round in progress, the end screen) does not leave a large
+   empty area at the bottom. 76px is #app's top + bottom padding. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 76px);
+}
+
 #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .kicker {
